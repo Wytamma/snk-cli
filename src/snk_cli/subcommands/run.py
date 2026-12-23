@@ -387,8 +387,9 @@ class RunApp(DynamicTyper):
             for resource in resources:
                 abs_path = self.workflow.path / resource
                 destination = Path(".") / resource.name
-                if not destination.exists():
+                if not destination.exists() and not destination.is_symlink():
                     # make sure you don't delete files that are already there...
+                    # is_symlink() also catches dangling symlinks, which exists() reports as False
                     copy_resource(abs_path, destination, symlink=symlink_resources)
                     copied_resources.append(destination)
                 elif self.verbose:
